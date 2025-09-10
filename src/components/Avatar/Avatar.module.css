@@ -1,0 +1,13 @@
+.avatar {
+  border-radius: 999px;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  user-select: none;
+}
+.fallback {
+  color: #111;
+  font-size: 0.9rem;
+}

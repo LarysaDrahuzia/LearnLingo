@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="LearnLingo">
+  <!-- фон -->
+  <rect width="512" height="512" rx="112" fill="#111111"/>
+  <!-- сторінки -->
+  <rect x="116" y="152" width="132" height="208" rx="20" fill="#FFFFFF"/>
+  <rect x="264" y="152" width="132" height="208" rx="20" fill="#FFFFFF"/>
+  <!-- корінець -->
+  <rect x="248" y="152" width="16" height="208" fill="#E5E7EB"/>
+  <!-- закладка -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6D365"/>
+      <stop offset="1" stop-color="#F4C23B"/>
+    </linearGradient>
+  </defs>
+  <path d="M360 168 v88 l28-14 28 14 v-88 z" fill="url(#g)"/>
+</svg>

@@ -1,0 +1,36 @@
+.authNav {
+  display: flex;
+  align-items: center;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+}
+
+.link {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 20px;
+  color: #121417;
+  /* display: inline-block; */
+  margin-left: 8px;
+}
+
+.registerButton {
+  font-weight: 700;
+  font-size: 16px;
+  padding: 14px 39px;
+  background-color: #121417;
+  line-height: 20px;
+  width: 166px;
+  height: 48px;
+  color: #ffffff;
+  border-radius: 12px;
+  margin-left: 16px;
+  display: block;
+}
+
+.navLinkList {
+  display: flex;
+}

@@ -1,0 +1,49 @@
+.header {
+  background-color: #fff;
+  padding: 20px 128px;
+  width: 100%;
+}
+
+.container {
+  max-width: 1184px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+
+  flex-wrap: nowrap;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+
+  margin-right: 268px;
+}
+
+.menu {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.link {
+  color: #121417;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20px;
+  transition-property: color, background-color, transform;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+
+  transform: scale(0.9);
+}
+
+.active {
+  composes: link;
+  color: #f4c550;
+
+  transform: scale(1);
+  pointer-events: none;
+}
