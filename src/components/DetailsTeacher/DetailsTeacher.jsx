@@ -24,37 +24,26 @@ const DetailsTeacher = ({ experience = '', reviews = [] }) => {
 
             return (
               <li key={`${reviewer_name}-${idx}`} className={css.reviewItem}>
-                <Avatar
-                  name={reviewer_name}
-                  src={reviewer_avatar_url}
-                  size={44}
-                  className={css.avatar}
-                />
+                <div className={css.avatarReviewer}>
+                  <Avatar
+                    name={reviewer_name}
+                    src={reviewer_avatar_url}
+                    size={44}
+                    className={css.avatar}
+                  />
 
-                <div className={css.reviewBody}>
-                  <div className={css.header}>
+                  <div className={css.reviewBody}>
                     <span className={css.name}>{reviewer_name}</span>
 
-                    <div
-                      className={css.rating}
-                      aria-label={`Rating ${reviewer_rating} of ${MAX_STARS}`}
-                    >
-                      {Array.from({ length: MAX_STARS }).map((_, i) => (
-                        <Star
-                          key={i}
-                          className={
-                            i < Math.round(reviewer_rating)
-                              ? css.starFilled
-                              : css.star
-                          }
-                        />
-                      ))}
-                      <span className={css.ratingValue}>{reviewer_rating}</span>
+                    <div className={css.rating}>
+                      <Star />
+                      <span className={css.ratingValue}>
+                        {reviewer_rating}.0
+                      </span>
                     </div>
                   </div>
-
-                  <p className={css.comment}>{comment}</p>
                 </div>
+                <p className={css.comment}>{comment}</p>
               </li>
             );
           })}

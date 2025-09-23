@@ -1,96 +1,128 @@
 import { createSlice } from '@reduxjs/toolkit';
 import {
-  login,
-  register,
+  loginUser, // thunk логіну (Firebase SDK: signInWithEmailAndPassword)
+  registerUser, // thunk реєстрації (Firebase SDK: createUserWithEmailAndPassword)
   logOut,
-  refreshUser,
+  refreshUser, // thunk, що читає поточного користувача (onAuthStateChanged або getIdToken)
   addToFavorite,
   removeFromFavorites,
 } from './operations';
-import axios from 'axios';
+
+const initialState = {
+  user: {
+    uid: null,
+    name: null,
+    email: null,
+    favorites: [],
+  },
+  token: null, // зберігай тут idToken ТІЛЬКИ якщо він реально потрібен для твого бекенду
+  error: null,
+  isLoggedIn: false,
+  isRefreshing: false,
+};
 
 const handlePending = state => {
   state.isRefreshing = true;
-};
-const handleReject = (state, { payload }) => {
-  state.isRefreshing = false;
-  state.error = payload;
+  state.error = null;
 };
 
-const slice = createSlice({
+const handleRejected = (state, { payload }) => {
+  state.isRefreshing = false;
+  state.error = payload || 'Error';
+};
+
+const authSlice = createSlice({
   name: 'auth',
-  initialState: {
-    user: {
-      name: null,
-      email: null,
-      favorites: [],
-    },
-    token: null,
-    error: null,
-    isLoggedIn: false,
-    isRefreshing: false,
-  },
+  initialState,
+  reducers: {},
   extraReducers: builder =>
     builder
-      .addCase(register.pending, handlePending)
-      .addCase(register.fulfilled, (state, action) => {
-        state.error = false;
-        state.user.name = action.payload.data.user.name;
-        state.user.email = action.payload.data.user.email;
-        state.token = action.payload.data.token;
+      // REGISTER
+      .addCase(registerUser.pending, handlePending)
+      .addCase(registerUser.fulfilled, (state, { payload }) => {
+        // очікуємо payload: { uid, email, name, idToken? }
+        state.user.uid = payload.uid || null;
+        state.user.email = payload.email || null;
+        state.user.name = payload.name || null;
+        if (payload.idToken) state.token = payload.idToken; // якщо ти повертаєш токен з thunk
         state.isLoggedIn = true;
         state.isRefreshing = false;
+        state.error = null;
       })
-      .addCase(register.rejected, handleReject)
-      .addCase(login.pending, handlePending)
-      .addCase(login.fulfilled, (state, action) => {
-        state.error = false;
-        state.user.name = action.payload.data.user.name;
-        state.user.email = action.payload.data.user.email;
-        state.token = action.payload.data.token;
+      .addCase(registerUser.rejected, handleRejected)
+
+      // LOGIN
+      .addCase(loginUser.pending, handlePending)
+      .addCase(loginUser.fulfilled, (state, { payload }) => {
+        // очікуємо payload: { uid, email, name, idToken? }
+        state.user.uid = payload.uid || null;
+        state.user.email = payload.email || null;
+        state.user.name = payload.name || null;
+        if (payload.idToken) state.token = payload.idToken;
         state.isLoggedIn = true;
         state.isRefreshing = false;
+        state.error = null;
       })
-      .addCase(login.rejected, handleReject)
+      .addCase(loginUser.rejected, handleRejected)
+
+      // LOGOUT
+      .addCase(logOut.pending, handlePending)
       .addCase(logOut.fulfilled, state => {
-        state.error = false;
-        state.user = { name: null, email: null, error: false };
+        // повертаємося до initialState
+        state.user = { uid: null, name: null, email: null, favorites: [] };
         state.token = null;
         state.isLoggedIn = false;
-      })
-      .addCase(refreshUser.pending, handlePending)
-      .addCase(refreshUser.fulfilled, (state, action) => {
-        state.error = false;
-        state.user.name = action.payload.name;
-        state.user.email = action.payload.email;
-        state.user.favorites = action.payload.favorites;
         state.isRefreshing = false;
-        state.isLoggedIn = true;
-        axios.defaults.headers.common.Authorization = `Bearer ${state.token}`;
+        state.error = null;
       })
-      .addCase(refreshUser.rejected, handleReject)
+      .addCase(logOut.rejected, handleRejected)
 
-      .addCase(addToFavorite.pending, handlePending)
-      .addCase(addToFavorite.fulfilled, (state, action) => {
-        state.error = false;
-        if (!state.user.favorites) {
-          state.user.favorites = [];
-        }
-        if (!state.user.favorites.includes(action.payload)) {
-          state.user.favorites.push(action.payload);
-        }
+      // REFRESH (onAuthStateChanged)
+      .addCase(refreshUser.pending, handlePending)
+      .addCase(refreshUser.fulfilled, (state, { payload }) => {
+        // очікуємо payload: null або { uid, email, name, favorites?, idToken? }
         state.isRefreshing = false;
+        if (!payload) {
+          state.user = { uid: null, name: null, email: null, favorites: [] };
+          state.token = null;
+          state.isLoggedIn = false;
+          state.error = null;
+          return;
+        }
+        state.user.uid = payload.uid ?? state.user.uid;
+        state.user.email = payload.email ?? state.user.email;
+        state.user.name = payload.name ?? state.user.name;
+        if (Array.isArray(payload.favorites)) {
+          state.user.favorites = payload.favorites;
+        }
+        if (payload.idToken) state.token = payload.idToken;
+        state.isLoggedIn = Boolean(payload.uid);
+        state.error = null;
+
+        // ⚠️ Не роби side-effects у ред’юсерах (типу axios.defaults...)
+        // Якщо треба підставляти токен у axios — зроби інтерсептор або роби це всередині thunk.
       })
-      .addCase(addToFavorite.rejected, handleReject)
-      .addCase(removeFromFavorites.pending, handlePending)
-      .addCase(removeFromFavorites.fulfilled, (state, action) => {
-        state.error = false;
+      .addCase(refreshUser.rejected, handleRejected)
+
+      // FAVORITES (локальне оновлення списку)
+      .addCase(addToFavorite.pending, handlePending)
+      .addCase(addToFavorite.fulfilled, (state, { payload: id }) => {
         state.isRefreshing = false;
-        state.user.favorites = state.user.favorites.filter(
-          id => id !== action.payload
+        state.error = null;
+        if (!state.user.favorites) state.user.favorites = [];
+        if (!state.user.favorites.includes(id)) state.user.favorites.push(id);
+      })
+      .addCase(addToFavorite.rejected, handleRejected)
+
+      .addCase(removeFromFavorites.pending, handlePending)
+      .addCase(removeFromFavorites.fulfilled, (state, { payload: id }) => {
+        state.isRefreshing = false;
+        state.error = null;
+        state.user.favorites = (state.user.favorites || []).filter(
+          x => x !== id
         );
       })
-      .addCase(removeFromFavorites.rejected, handleReject),
+      .addCase(removeFromFavorites.rejected, handleRejected),
 });
 
-export default slice.reducer;
+export default authSlice.reducer;

@@ -1,104 +1,176 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
+import { auth, db } from '../../firebase';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  onAuthStateChanged,
+  // getIdToken, // розкоментуй, якщо потрібен idToken для свого бекенду
+} from 'firebase/auth';
+import {
+  doc,
+  getDoc,
+  setDoc,
+  arrayUnion,
+  arrayRemove,
+  serverTimestamp,
+} from 'firebase/firestore';
 
-const setAuthHeader = value => {
-  axios.defaults.headers.common.Authorization = value;
-};
+// Хелпер для читабельних помилок SDK
+const pretty = e =>
+  e?.code?.startsWith('auth/')
+    ? e.code.replace('auth/', '').replace(/-/g, ' ')
+    : e?.message || 'Unknown error';
 
-axios.defaults.baseURL = 'https://firebase.google.com/';
-
-export const register = createAsyncThunk(
+// ======================== REGISTER ========================
+export const registerUser = createAsyncThunk(
   'auth/register',
-  async (userCredentials, thunkAPI) => {
+  async ({ name, email, password }, { rejectWithValue }) => {
     try {
-      const response = await axios.post('/api/auth/register', userCredentials);
-      setAuthHeader(`Bearer ${response.data.data.token}`);
-      return response.data;
-    } catch (error) {
-      console.error(error);
-      return thunkAPI.rejectWithValue(error.response?.data);
-    }
-  }
-);
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      if (name) await updateProfile(cred.user, { displayName: name });
 
-export const login = createAsyncThunk(
-  'auth/login',
-  async (credentials, thunkAPI) => {
-    try {
-      const response = await axios.post('/api/auth/login', credentials);
-      setAuthHeader(`Bearer ${response.data.data.token}`);
-      return response.data;
-    } catch (error) {
-      return thunkAPI.rejectWithValue(error.message);
-    }
-  }
-);
+      // створюємо/мерджимо профіль юзера у Firestore
+      const userRef = doc(db, 'users', cred.user.uid);
+      await setDoc(
+        userRef,
+        {
+          uid: cred.user.uid,
+          email: cred.user.email,
+          name: name || null,
+          favorites: [],
+          createdAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
 
-export const logOut = createAsyncThunk('auth/logout', async (_, thunkAPI) => {
-  try {
-    await axios.post('/api/auth/logout');
-    localStorage.removeItem('token');
-    setAuthHeader('');
-    return;
-  } catch (error) {
-    return thunkAPI.rejectWithValue(error.message);
-  }
-});
+      // Якщо потрібен idToken для бекенду:
+      // const idToken = await getIdToken(cred.user, true);
 
-export const refreshUser = createAsyncThunk(
-  'auth/refresh',
-  async (_, thunkAPI) => {
-    try {
-      const reduxState = thunkAPI.getState();
-      setAuthHeader(`Bearer ${reduxState.auth.token}`);
-      const response = await axios.get('/api/users/current');
-      const user = response.data.data.user;
-      const favoriteIds = user?.favorites?.map(recipe => recipe._id);
       return {
-        name: user.name,
-        email: user.email,
-        favorites: favoriteIds,
+        uid: cred.user.uid,
+        email: cred.user.email,
+        name: name || cred.user.displayName || null,
+        favorites: [],
+        // idToken,
       };
-    } catch (error) {
-      const message =
-        error.response?.data?.message ||
-        error.message ||
-        'Failed to refresh user';
-      return thunkAPI.rejectWithValue(message);
+    } catch (e) {
+      return rejectWithValue(pretty(e));
     }
-  },
-  {
-    condition: (_, thunkAPI) => thunkAPI.getState().auth.token !== null,
   }
 );
 
+// ========================== LOGIN =========================
+export const loginUser = createAsyncThunk(
+  'auth/login',
+  async ({ email, password }, { rejectWithValue }) => {
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      const snap = await getDoc(doc(db, 'users', cred.user.uid));
+      const favorites = snap.exists() ? snap.data().favorites || [] : [];
+
+      // const idToken = await getIdToken(cred.user, true);
+
+      return {
+        uid: cred.user.uid,
+        email: cred.user.email,
+        name:
+          cred.user.displayName || (snap.exists() ? snap.data().name : null),
+        favorites,
+        // idToken,
+      };
+    } catch (e) {
+      return rejectWithValue(pretty(e));
+    }
+  }
+);
+
+// ========================== LOGOUT ========================
+export const logOut = createAsyncThunk(
+  'auth/logOut',
+  async (_, { rejectWithValue }) => {
+    try {
+      await signOut(auth);
+      return true;
+    } catch (e) {
+      return rejectWithValue(pretty(e));
+    }
+  }
+);
+
+// ======================== REFRESH ========================
+export const refreshUser = createAsyncThunk(
+  'auth/refreshUser',
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = await new Promise(resolve => {
+        const unsub = onAuthStateChanged(auth, u => {
+          unsub();
+          resolve(u || null);
+        });
+      });
+
+      if (!user) return null;
+
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      const favorites = snap.exists() ? snap.data().favorites || [] : [];
+
+      // const idToken = await getIdToken(user, false);
+
+      return {
+        uid: user.uid,
+        email: user.email,
+        name: user.displayName || (snap.exists() ? snap.data().name : null),
+        favorites,
+        // idToken,
+      };
+    } catch (e) {
+      return rejectWithValue(pretty(e));
+    }
+  }
+);
+
+// ===================== FAVORITES: ADD =====================
 export const addToFavorite = createAsyncThunk(
   'auth/addToFavorite',
-  async (recipeId, thunkAPI) => {
+  async (teacherId, { getState, rejectWithValue }) => {
     try {
-      const reduxState = thunkAPI.getState();
-      setAuthHeader(`Bearer ${reduxState.auth.token}`);
-      await axios.post(`/api/users/favorites/${recipeId}`);
-      return recipeId;
-    } catch (error) {
-      return thunkAPI.rejectWithValue(
-        error.response?.data?.message || 'Failed to add favorite'
+      const uid = auth.currentUser?.uid || getState().auth.user.uid;
+      if (!uid) throw new Error('not authenticated');
+
+      // Створить документ, якщо його ще не існує
+      await setDoc(
+        doc(db, 'users', uid),
+        { favorites: arrayUnion(teacherId) },
+        { merge: true }
       );
+
+      return teacherId;
+    } catch (e) {
+      return rejectWithValue(pretty(e));
     }
   }
 );
+
+// =================== FAVORITES: REMOVE ====================
 export const removeFromFavorites = createAsyncThunk(
   'auth/removeFromFavorites',
-  async (recipeId, thunkAPI) => {
+  async (teacherId, { getState, rejectWithValue }) => {
     try {
-      const reduxState = thunkAPI.getState();
-      setAuthHeader(`Bearer ${reduxState.auth.token}`);
-      await axios.delete(`/api/users/favorites/${recipeId}`);
-      return recipeId;
-    } catch (error) {
-      return thunkAPI.rejectWithValue(
-        error.response?.data?.message || 'Failed to delete from favorite'
+      const uid = auth.currentUser?.uid || getState().auth.user.uid;
+      if (!uid) throw new Error('not authenticated');
+
+      // Якщо документ гарантовано існує — можна використати updateDoc
+      await setDoc(
+        doc(db, 'users', uid),
+        { favorites: arrayRemove(teacherId) },
+        { merge: true }
       );
+
+      return teacherId;
+    } catch (e) {
+      return rejectWithValue(pretty(e));
     }
   }
 );

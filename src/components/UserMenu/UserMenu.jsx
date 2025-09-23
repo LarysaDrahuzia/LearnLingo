@@ -4,7 +4,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUser } from '../../redux/auth/selectors';
 import { logOut } from '../../redux/auth/operations';
-
+import { Logout } from '../Icons/Icons.jsx';
 import ModalWindow from '../ModalWindow/ModalWindow.jsx';
 import toast from 'react-hot-toast';
 
@@ -36,7 +36,7 @@ const UserMenu = () => {
   const firstLetterName = name => name?.trim()?.charAt(0).toUpperCase() || '';
   return (
     <div className={css.container}>
-      <NavLink className={css.link} to="/users/current">
+      <NavLink className={css.link} to="/favorites">
         Favorites Teachers
       </NavLink>
 
@@ -48,7 +48,7 @@ const UserMenu = () => {
         aria-label="Log out"
         onClick={handleLogoutClick}
       >
-        <Login />
+        <Logout />
       </button>
       {isModalOpen && (
         <ModalWindow

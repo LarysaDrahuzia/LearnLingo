@@ -1,0 +1,42 @@
+.experience {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  margin-bottom: 32px;
+}
+
+.reviewItem {
+  margin-bottom: 32px;
+}
+
+.avatarReviewer {
+  display: flex;
+  gap: 12px;
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #8a8a89;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ratingValue {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.comment {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}

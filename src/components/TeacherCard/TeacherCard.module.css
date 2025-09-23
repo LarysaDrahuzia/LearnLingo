@@ -1,87 +1,186 @@
 .card {
-  display: flex;
-  flex-direction: column;
-  padding: 16px;
-  border-radius: 14px;
-  width: 100%;
-  max-width: 276px;
-  height: auto;
-  background-color: #fff;
+  display: grid;
+  grid-template-columns: 120px 1fr; /* ліво = аватар, право = контент */
+  column-gap: 48px; /* відстань між стовпцями */
+
+  align-items: start;
+  padding: 24px;
   position: relative;
-  font-style: normal;
+  border-radius: 24px;
+  background-color: #fff;
+  width: 1184px;
 }
 
+/* Велике коло-рамка 120×120 */
 .thumb {
   position: relative;
-  width: 100%;
-  height: 268px;
-  border-radius: 14px;
+  width: 120px;
+  height: 120px;
+  border: 3px solid #fbe9ba;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: #fff;
   overflow: hidden;
-  flex-shrink: 0;
-  margin-bottom: 16px;
 }
 
+/* Малий контейнер 96×96 для фото */
+.photo {
+  position: relative; /* статусну крапку позиціонуємо від нього */
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  overflow: visible;
+}
+
+/* Фото */
 .image {
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   object-fit: cover;
-  display: block;
-  border-radius: 14px;
-  background: linear-gradient(
-    180deg,
-    rgba(18, 20, 23, 0.5) 0%,
-    rgba(18, 20, 23, 0) 100%
-  );
   position: relative;
-  overflow: hidden;
+}
+
+/* Зелена крапка */
+.statusDot {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  display: block;
+  border-radius: 50%;
+  background: #38cd3e;
+  outline: 2px solid #fff; /* біле кільце поверх усього */
+  z-index: 2; /* вище за фото */
+}
+
+.right {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+/* увесь правий контент у другій колонці */
+.info,
+.titleRow,
+.infoList,
+.readMore,
+.listLevels {
+  grid-column: 2;
+}
+
+/* “шапка” з метриками */
+.info {
+  display: flex;
+  align-items: center;
+}
+
+.subtitle {
+  margin-right: 184px;
+}
+
+.headList {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-right: 64px;
+  padding: 0;
+}
+
+.headItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.headItemPart {
+  color: #8a8a89;
+  margin-left: 12px;
+}
+
+.price {
+  color: #38cd3e;
 }
 
 .favoriteBtn {
-  background-color: transparent;
+  background: transparent;
   border: none;
   padding: 0;
-  position: absolute;
-  top: 16px;
-  right: 16px;
   cursor: pointer;
-  line-height: 0; /* щоб не було зайвого клікабельного поля */
+  line-height: 0;
+}
+
+.subtitle,
+.headItem,
+.item {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.subtitle,
+.segment {
+  color: #8a8a89;
 }
 
 .titleRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  margin-bottom: 8px;
+  margin-top: 8px;
 }
 
 .title {
-  font-size: 16px;
-  line-height: 20px;
+  font-size: 24px;
+  line-height: 24px;
   font-weight: 500;
-  color: #101828;
 }
-
-/* .model {
-  color: #3470ff;
-} */
 
 .infoList {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 400;
-  color: #8d929a;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 32px;
 }
 
-.readMore {
-  padding: 12px;
-
-  font-weight: 600;
+.readMoreBtn {
+  text-decoration: underline;
+  border: none;
+  background-color: inherit;
+  font-weight: 500;
   font-size: 16px;
-  line-height: 20px;
-
+  line-height: 24px;
   color: #121417;
+  margin-top: 16px;
+  margin-left: 0;
+  text-align: left;
+  margin-bottom: 32px;
+}
+.bookBtn {
+  width: 232px;
+  height: 60px;
+
+  margin-top: 32px;
+}
+
+.listLevels {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* margin-top: 32px; */
+}
+
+.levelBadge {
+  border-radius: 35px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16px;
+  border: 1px solid rgba(18, 20, 23, 0.2);
+}
+
+.listLevels > li:first-child {
+  background-color: #f4c550;
+  border: none;
 }

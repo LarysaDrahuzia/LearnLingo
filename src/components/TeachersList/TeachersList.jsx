@@ -2,13 +2,12 @@ import TeacherCard from '../TeacherCard/TeacherCard.jsx';
 import css from './TeachersList.module.css';
 
 const TeachersList = ({ teachers = [] }) => {
-  console.log('TeachersList length:', teachers.length);
   return (
-    <div className={css.carsWrap}>
+    <div className={css.teachersWrap}>
       <ul className={css.list}>
-        {teachers.map(teacher => (
-          <li key={teacher._id}>
-            <TeacherCard {...teacher} />
+        {teachers.map((teacher, idx) => (
+          <li key={teacher._id || teacher.id || `t-${idx}`}>
+            <TeacherCard teacher={teacher} />
           </li>
         ))}
       </ul>

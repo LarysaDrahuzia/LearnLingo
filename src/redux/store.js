@@ -19,7 +19,7 @@ import storage from 'redux-persist/lib/storage';
 const rootPersistConfig = {
   key: 'root',
   storage,
-  whitelist: ['teachers'], // тільки teachers буде збережено
+  whitelist: ['favorites'], // тільки teachers буде збережено
 };
 
 const rootReducer = combineReducers({

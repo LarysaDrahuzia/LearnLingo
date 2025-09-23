@@ -11,6 +11,23 @@ const handleRejected = (state, { payload }) => {
   state.error = payload;
 };
 
+const loadFavorites = () => {
+  if (typeof window === 'undefined') return [];
+  try {
+    return JSON.parse(localStorage.getItem('favorites_teachers') || '[]');
+  } catch {
+    return [];
+  }
+};
+
+const saveFavorites = favorites => {
+  try {
+    localStorage.setItem('favorites_teachers', JSON.stringify(favorites));
+  } catch {
+    return false;
+  }
+};
+
 const sliceTeachers = createSlice({
   name: 'teachers',
   initialState: {
@@ -18,25 +35,36 @@ const sliceTeachers = createSlice({
     isLoading: false,
     error: null,
     page: 1,
-    favorites: [],
+    totalPages: 1,
+    favorites: loadFavorites(),
+    hasMore: true,
+    selectedTeacher: null,
   },
   reducers: {
-    addToFavorites(state, action) {
-      if (
-        !state.favorites.some(teacher => teacher._id === action.payload._id)
-      ) {
-        state.favorites.push(action.payload);
+    addToFavorites(state, { payload: teacher }) {
+      const inFavorites = state.favorites.some(
+        favorite => favorite._id === teacher._id
+      );
+      if (!inFavorites) {
+        state.favorites.push(teacher);
+        saveFavorites(state.favorites);
       }
     },
-    removeFromFavorites(state, action) {
+    removeFromFavorites(state, { payload: teacherId }) {
       state.favorites = state.favorites.filter(
-        teacher => teacher._id !== action.payload
+        favorite => favorite._id !== teacherId
       );
     },
     resetTeachers(state) {
       state.items = [];
       state.page = 1;
+      state.totalPages = 1; // ← скидаємо
+      state.hasMore = true; // ← обов’язково!
       state.error = null;
+    },
+    setFavorites(state, { payload }) {
+      state.favorites = Array.isArray(payload) ? payload : [];
+      saveFavorites(state.favorites);
     },
   },
   extraReducers: builder => {
@@ -46,23 +74,27 @@ const sliceTeachers = createSlice({
       .addCase(fetchTeachers.fulfilled, (state, action) => {
         state.isLoading = false;
 
-        const { teachers, totalPages } = action.payload;
-        const page = Number(action.payload.page);
+        const {
+          items = [],
+          totalPages = 1,
+          page: payloadPage,
+        } = action.payload || {};
+        const page = Number(payloadPage ?? 1);
 
         if (page > 1) {
           const existingIds = new Set(state.items.map(teacher => teacher._id));
-          const newTeachers = teachers.filter(
+          const newTeachers = items.filter(
             teacher => !existingIds.has(teacher._id)
           );
           state.items = [...state.items, ...newTeachers];
         } else {
-          state.items = teachers;
+          state.items = items;
         }
 
-        // state.totalTeachers = totalTeachers;
         state.totalPages = totalPages;
         state.page = page;
-        // state.hasMore = page < totalPages;
+
+        state.hasMore = page < totalPages && items.length > 0;
       })
       .addCase(fetchTeachers.rejected, handleRejected)
       .addCase(fetchTeacherById.fulfilled, (state, action) => {
@@ -74,7 +106,8 @@ const sliceTeachers = createSlice({
 export const {
   addToFavorites,
   removeFromFavorites,
-  resetCars, // ← додали для скидання, якщо фільтри міняються
+  resetTeachers,
+  setFavorites,
 } = sliceTeachers.actions;
 
 export default sliceTeachers.reducer;

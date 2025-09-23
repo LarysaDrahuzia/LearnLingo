@@ -6,8 +6,8 @@ export const Heart = ({
 }) => (
   <svg
     viewBox="0 0 32 32"
-    width="23"
-    height="20"
+    width="26"
+    height="26"
     className={className}
     xmlns="http://www.w3.org/2000/svg"
     {...svgProps}
@@ -72,6 +72,8 @@ export const Book = () => {
     <svg
       width="16"
       height="16"
+      fill="none"
+      stroke="#121417"
       viewBox="0 0 32 32"
       xmlns="http://www.w3.org/2000/svg"
     >
@@ -124,7 +126,7 @@ export const Logout = () => {
     >
       <path
         fill="none"
-        stroke="#121417"
+        stroke="#f4c550"
         strokeLinejoin="round"
         strokeLinecap="round"
         strokeMiterlimit="4"
@@ -133,7 +135,7 @@ export const Logout = () => {
       ></path>
       <path
         fill="none"
-        stroke="#121417"
+        stroke="#f4c550"
         strokeLinejoin="round"
         strokeLinecap="round"
         strokeMiterlimit="4"
@@ -211,8 +213,9 @@ export const Ukraine = () => {
 export const Close = () => {
   return (
     <svg
-      width="16"
-      height="16"
+      width="32"
+      height="32"
+      stroke="#121417"
       viewBox="0 0 32 32"
       xmlns="http://www.w3.org/2000/svg"
     >
@@ -229,28 +232,6 @@ export const Close = () => {
         strokeMiterlimit="4"
         strokeWidth="2.5"
         d="M8 8l16 16"
-      ></path>
-    </svg>
-  );
-};
-
-export const Group = () => {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 32 32"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        fill="#fff"
-        style="fill: var(--color1, #fff)"
-        d="M32 16c0 8.837-7.163 16-16 16s-16-7.163-16-16c0-8.837 7.163-16 16-16s16 7.163 16 16z"
-      ></path>
-      <path
-        fill="#38cd3e"
-        style="fill: var(--color2, #38cd3e)"
-        d="M26.667 16c0 5.891-4.776 10.667-10.667 10.667s-10.667-4.776-10.667-10.667c0-5.891 4.776-10.667 10.667-10.667s10.667 4.776 10.667 10.667z"
       ></path>
     </svg>
   );

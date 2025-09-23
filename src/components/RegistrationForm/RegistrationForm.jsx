@@ -3,8 +3,12 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import Button from '../Button/Button.jsx';
-import { Close, Eye, EyeCrossed } from '../Icons/Icons.jsx';
-import { register } from '../../redux/auth/operations.js';
+import { Eye, EyeCrossed } from '../Icons/Icons.jsx';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { registerUser } from '../../redux/auth/operations.js';
+
 import css from './RegistrationForm.module.css';
 
 // Схема валідації
@@ -12,7 +16,7 @@ const schema = yup.object({
   name: yup
     .string()
     .trim()
-    .min(2, 'Name must contain at least 3 symbols')
+    .min(3, 'Name must contain at least 3 symbols')
     .max(40, 'Maximum 40 symbols')
     .matches(
       /^[\p{L}\s'’-]+$/u,
@@ -31,11 +35,14 @@ const schema = yup.object({
 
 const RegistrationForm = ({ onRegister }) => {
   const [showPwd, setShowPwd] = useState(false);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const {
-    register,
+    register: rhfRegister,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isValid, isSubmitting },
   } = useForm({
     resolver: yupResolver(schema),
@@ -43,12 +50,24 @@ const RegistrationForm = ({ onRegister }) => {
     defaultValues: { name: '', email: '', password: '' },
   });
 
-  const onSubmit = async data => {
-    // Тут робите запит на бекенд
-    // приклад:
-    // await axios.post("/api/auth/register", data);
-    if (onRegister) await onRegister(data);
-    reset();
+  const onSubmit = async values => {
+    try {
+      await dispatch(registerUser(values)).unwrap();
+      toast.success('Registration successful!');
+      reset();
+      if (onRegister) {
+        onRegister(); // закриє модалку (navigate(-1))
+      } else {
+        navigate('/'); // fallback, якщо форма не в модалці
+      }
+    } catch (error) {
+      const msg =
+        typeof error === 'string'
+          ? error
+          : error?.message || 'Registration failed';
+      setError('email', { type: 'server', message: msg });
+      toast.error(msg);
+    }
   };
 
   return (
@@ -59,64 +78,69 @@ const RegistrationForm = ({ onRegister }) => {
         need some information. Please provide us with the following information.
       </p>
 
-      {/* Name */}
-      <label className={css.label}>
-        <span className={css.labelText}>Name</span>
+      <div className={css.formList}>
+        {/* Name */}
+
         <input
           className={`${css.input} ${errors.name ? css.inputError : ''}`}
           type="text"
           placeholder="Name"
           autoComplete="name"
-          {...register('name')}
+          {...rhfRegister('name')}
           aria-invalid={!!errors.name}
+          aria-describedby={errors.name ? 'name-error' : undefined}
         />
         {errors.name && (
-          <span className={css.error}>{errors.name.message}</span>
+          <span id="name-error" className={css.error}>
+            {errors.name.message}
+          </span>
         )}
-      </label>
 
-      {/* Email */}
-      <label className={css.label}>
-        <span className={css.labelText}>Email</span>
+        {/* Email */}
+
         <input
           className={`${css.input} ${errors.email ? css.inputError : ''}`}
           type="email"
           placeholder="Email"
           autoComplete="email"
-          {...register('email')}
+          {...rhfRegister('email')}
           aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? 'email-error' : undefined}
         />
         {errors.email && (
-          <span className={css.error}>{errors.email.message}</span>
+          <span id="email-error" className={css.error}>
+            {errors.email.message}
+          </span>
         )}
-      </label>
 
-      {/* Password */}
-      <label className={css.label}>
-        <span className={css.labelText}>Password</span>
+        {/* Password */}
+
         <div className={css.passwordWrap}>
           <input
             className={`${css.input} ${errors.password ? css.inputError : ''}`}
             type={showPwd ? 'text' : 'password'}
             placeholder="Password"
             autoComplete="new-password"
-            {...register('password')}
+            {...rhfRegister('password')}
             aria-invalid={!!errors.password}
+            aria-describedby={errors.password ? 'password-error' : undefined}
           />
           <button
             type="button"
             className={css.eyeBtn}
-            onClick={handlePasswordClick}
-            aria-label={passwordEye ? 'Hide password' : 'Show password'}
-            aria-pressed={passwordEye}
+            onClick={() => setShowPwd(v => !v)}
+            aria-label={showPwd ? 'Hide password' : 'Show password'}
+            aria-pressed={showPwd}
           >
-            {passwordEye ? <Eye /> : <EyeCrossed />}
+            {showPwd ? <Eye /> : <EyeCrossed />}
           </button>
         </div>
         {errors.password && (
-          <span className={css.error}>{errors.password.message}</span>
+          <span id="password-error" className={css.error}>
+            {errors.password.message}
+          </span>
         )}
-      </label>
+      </div>
 
       <Button
         className={css.submit}

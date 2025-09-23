@@ -1,21 +1,18 @@
 import { createSlice } from '@reduxjs/toolkit';
 
+const initialState = {
+  languages: [],
+  pricePerHour: '',
+  levels: '',
+};
+
 const filtersSlice = createSlice({
   name: 'filters',
-  initialState: {
-    languages: [],
-    pricePerHour: '',
-    levels: [],
-    isLoading: false,
-    error: null,
-  },
+  initialState,
   reducers: {
-    setFilters(state, action) {
-      return { ...state, ...action.payload };
-    },
-    resetFilters() {
-      return;
-    },
+    setFilters: (state, { payload }) => ({ ...state, ...payload }),
+
+    resetFilters: () => initialState,
   },
 });
 

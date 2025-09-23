@@ -1,0 +1,15 @@
+.wrapLink {
+  margin-top: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  color: rgba(18, 20, 23, 0.8);
+}
+
+.link {
+  color: #f4c550;
+  font-weight: 600;
+  text-decoration: underline;
+}

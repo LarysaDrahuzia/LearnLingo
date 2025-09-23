@@ -1,0 +1,35 @@
+.filtersForm {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  /* max-width: 924px; */
+  padding-bottom: 32px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+}
+
+/* Різні ширини контейнерів */
+.field.lang {
+  width: 221px;
+} /* Languages */
+.field.level {
+  width: 221px;
+} /* Level */
+.field.price {
+  width: 140px;
+} /* Price */
+
+.labelLanguage,
+.labelPrice,
+.labelLevel {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  color: #8a8a89;
+  margin-bottom: 8px;
+}

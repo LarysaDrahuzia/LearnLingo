@@ -1,7 +1,7 @@
 .button {
   background-color: #f4c550;
   border-radius: 12px;
-
+  border: none;
   display: flex;
   flex-direction: row;
 
@@ -13,6 +13,10 @@
   line-height: 28px;
   font-weight: 700;
   color: #121417;
+}
+
+.button:hover {
+  background-color: #ffdc86;
 }
 
 .icon {
