@@ -137,7 +137,7 @@ const TeacherCard = props => {
         <ul className={css.infoList}>
           <li className={css.item}>
             <span className={css.segment}>Speaks: </span>
-            <span className={css.part}>
+            <span className={css.partLanguages}>
               {Array.isArray(languages) ? languages.join(', ') : languages}
             </span>
           </li>

@@ -1,9 +1,11 @@
+/* .wrapForm {
+  padding: 0 128px 32px 128px;
+}
+
 .filtersForm {
   display: flex;
   gap: 20px;
   align-items: center;
-  /* max-width: 924px; */
-  padding-bottom: 32px;
 }
 
 .field {
@@ -14,15 +16,17 @@
 }
 
 /* Різні ширини контейнерів */
-.field.lang {
+/* .field.lang {
   width: 221px;
-} /* Languages */
+}
+
 .field.level {
   width: 221px;
-} /* Level */
+}
+
 .field.price {
   width: 140px;
-} /* Price */
+}
 
 .labelLanguage,
 .labelPrice,
@@ -32,4 +36,52 @@
   font-weight: 500;
   color: #8a8a89;
   margin-bottom: 8px;
+} */
+
+.wrapForm {
+  max-width: 1184px; /* під твій макет */
+  margin: 0 auto 32px;
+}
+
+.filtersForm {
+  display: flex;
+  align-items: flex-end; /* лейбли/селекти чітко по нижньому краю */
+  gap: 20px; /* трохи рівніший геп */
+  flex-wrap: nowrap; /* в один ряд на десктопі */
+}
+
+/* колонки — не даємо їм стискатися */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 auto; /* ← ключ: не стискати поля */
+}
+
+/* різні ширини для кожного поля */
+.field.lang {
+  width: 240px;
+} /* Languages */
+.field.level {
+  width: 240px;
+} /* Level */
+.field.price {
+  width: 160px;
+} /* Price */
+
+/* лейбли */
+.labelLanguage,
+.labelPrice,
+.labelLevel {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  color: #8a8a89;
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* змушуємо react-select тягнутися на всю ширину поля */
+.custom-select__control {
+  width: 100%;
 }

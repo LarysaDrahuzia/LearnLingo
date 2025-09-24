@@ -72,59 +72,63 @@ const TeachersFilters = ({
   };
 
   return (
-    <form className={css.filtersForm} onSubmit={handleSubmit}>
-      {/* Lahguages */}
-      <div className={`${css.field} ${css.lang}`}>
-        <label className={css.labelLanguage}>Languages</label>
-        <Select
-          placeholder="Choose a language"
-          options={langOpts}
-          value={langValue}
-          onChange={opts =>
-            dispatch(setFilters({ languages: (opts || []).map(o => o.value) }))
-          }
-          styles={customStyles}
-          classNamePrefix="custom-select"
-          isMulti
-          isClearable
-          isSearchable={false}
-        />
-      </div>
+    <div className={css.wrapForm}>
+      <form className={css.filtersForm} onSubmit={handleSubmit}>
+        {/* Lahguages */}
+        <div className={`${css.field} ${css.lang}`}>
+          <label className={css.labelLanguage}>Languages</label>
+          <Select
+            placeholder="Choose a language"
+            options={langOpts}
+            value={langValue}
+            onChange={opts =>
+              dispatch(
+                setFilters({ languages: (opts || []).map(o => o.value) })
+              )
+            }
+            styles={customStyles}
+            classNamePrefix="custom-select"
+            isMulti
+            isClearable
+            isSearchable={false}
+          />
+        </div>
 
-      {/* Level of knowledge */}
-      <div className={`${css.field} ${css.level}`}>
-        <label className={css.labelLevel}>Level of knowledge</label>
-        <Select
-          options={levelOpts}
-          value={levelValue} // <-- ОБ’ЄКТ опції, не рядок!
-          onChange={opt => dispatch(setFilters({ levels: opt?.value || '' }))}
-          placeholder="Choose a level"
-          isSearchable
-          getOptionValue={o => String(o.value)}
-          getOptionLabel={o => String(o.label)}
-          styles={customStyles}
-          classNamePrefix="custom-select"
-          isClearable
-        />
-      </div>
+        {/* Level of knowledge */}
+        <div className={`${css.field} ${css.level}`}>
+          <label className={css.labelLevel}>Level of knowledge</label>
+          <Select
+            options={levelOpts}
+            value={levelValue} // <-- ОБ’ЄКТ опції, не рядок!
+            onChange={opt => dispatch(setFilters({ levels: opt?.value || '' }))}
+            placeholder="Choose a level"
+            isSearchable
+            getOptionValue={o => String(o.value)}
+            getOptionLabel={o => String(o.label)}
+            styles={customStyles}
+            classNamePrefix="custom-select"
+            isClearable
+          />
+        </div>
 
-      {/* Price */}
-      <div className={`${css.field} ${css.price}`}>
-        <label className={css.labelPrice}>Price</label>
-        <Select
-          placeholder="Choose a price"
-          options={priceOpts}
-          value={priceValue}
-          onChange={opt =>
-            dispatch(setFilters({ pricePerHour: opt?.value ?? '' }))
-          }
-          styles={customStyles}
-          classNamePrefix="custom-select"
-          isClearable
-          isSearchable
-        />
-      </div>
-    </form>
+        {/* Price */}
+        <div className={`${css.field} ${css.price}`}>
+          <label className={css.labelPrice}>Price</label>
+          <Select
+            placeholder="Choose a price"
+            options={priceOpts}
+            value={priceValue}
+            onChange={opt =>
+              dispatch(setFilters({ pricePerHour: opt?.value ?? '' }))
+            }
+            styles={customStyles}
+            classNamePrefix="custom-select"
+            isClearable
+            isSearchable
+          />
+        </div>
+      </form>
+    </div>
   );
 };
 

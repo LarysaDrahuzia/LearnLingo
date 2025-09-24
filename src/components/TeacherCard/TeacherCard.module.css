@@ -8,7 +8,7 @@
   position: relative;
   border-radius: 24px;
   background-color: #fff;
-  width: 1184px;
+  min-width: 1184px;
 }
 
 /* Велике коло-рамка 120×120 */
@@ -78,7 +78,7 @@
 }
 
 .subtitle {
-  margin-right: 184px;
+  margin-right: 172px;
 }
 
 .headList {
@@ -99,6 +99,7 @@
 .headItemPart {
   color: #8a8a89;
   margin-left: 12px;
+  opacity: 0.2;
 }
 
 .price {
@@ -119,6 +120,10 @@
   font-size: 16px;
   line-height: 24px;
   font-weight: 500;
+}
+
+.partLanguages {
+  text-decoration: underline;
 }
 
 .subtitle,

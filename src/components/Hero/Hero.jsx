@@ -6,7 +6,7 @@ const Hero = () => {
   const navigate = useNavigate();
   return (
     <>
-      <section className={css.hero}>
+      <section className={`container ${css.hero}`}>
         <div className={css.wrapper}>
           <div className={css.content}>
             <h1 className={css.titleHero}>
@@ -47,8 +47,8 @@ const Hero = () => {
               fill="none"
               stroke="#f4c550"
               strokeWidth="1.5" // товщина як у макеті
-              strokeLinecap="butt" // гарні, закруглені кінці штрихів
-              strokeLinejoin="round"
+              // strokeLinecap="butt" // гарні, закруглені кінці штрихів
+              // strokeLinejoin="round"
               pathLength="100" // нормалізуємо периметр до 100
               strokeDasharray="4 4" // довжина штриха / прогалини — піджени під макет
               vectorEffect="non-scaling-stroke"
