@@ -23,8 +23,6 @@ const DEFAULT_PRICES = Array.from({ length: 10 }, (_, i) => 10 + i * 10);
 
 const TeachersFilters = ({
   onFilter,
-  // onResetFilters,
-
   levelOptions = LEVEL_OPTS,
   priceOptions = DEFAULT_PRICES,
 }) => {

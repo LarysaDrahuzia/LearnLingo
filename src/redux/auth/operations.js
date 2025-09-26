@@ -6,7 +6,6 @@ import {
   signOut,
   updateProfile,
   onAuthStateChanged,
-  // getIdToken, // розкоментуй, якщо потрібен idToken для свого бекенду
 } from 'firebase/auth';
 import {
   doc,
@@ -45,15 +44,11 @@ export const registerUser = createAsyncThunk(
         { merge: true }
       );
 
-      // Якщо потрібен idToken для бекенду:
-      // const idToken = await getIdToken(cred.user, true);
-
       return {
         uid: cred.user.uid,
         email: cred.user.email,
         name: name || cred.user.displayName || null,
         favorites: [],
-        // idToken,
       };
     } catch (e) {
       return rejectWithValue(pretty(e));
@@ -70,15 +65,12 @@ export const loginUser = createAsyncThunk(
       const snap = await getDoc(doc(db, 'users', cred.user.uid));
       const favorites = snap.exists() ? snap.data().favorites || [] : [];
 
-      // const idToken = await getIdToken(cred.user, true);
-
       return {
         uid: cred.user.uid,
         email: cred.user.email,
         name:
           cred.user.displayName || (snap.exists() ? snap.data().name : null),
         favorites,
-        // idToken,
       };
     } catch (e) {
       return rejectWithValue(pretty(e));
@@ -116,14 +108,11 @@ export const refreshUser = createAsyncThunk(
       const snap = await getDoc(doc(db, 'users', user.uid));
       const favorites = snap.exists() ? snap.data().favorites || [] : [];
 
-      // const idToken = await getIdToken(user, false);
-
       return {
         uid: user.uid,
         email: user.email,
         name: user.displayName || (snap.exists() ? snap.data().name : null),
         favorites,
-        // idToken,
       };
     } catch (e) {
       return rejectWithValue(pretty(e));

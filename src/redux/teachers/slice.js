@@ -58,8 +58,8 @@ const sliceTeachers = createSlice({
     resetTeachers(state) {
       state.items = [];
       state.page = 1;
-      state.totalPages = 1; // ← скидаємо
-      state.hasMore = true; // ← обов’язково!
+      state.totalPages = 1;
+      state.hasMore = true;
       state.error = null;
     },
     setFavorites(state, { payload }) {

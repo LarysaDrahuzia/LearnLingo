@@ -3,6 +3,11 @@
   padding: 96px 128px;
 }
 
+.empty {
+  font-weight: 600;
+  color: firebrick;
+}
+
 .button {
   width: 183px;
   height: 60px;

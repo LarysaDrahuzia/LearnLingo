@@ -61,12 +61,6 @@ const Teachers = () => {
     );
   };
 
-  // console.log(
-  //   'DBG teachers type:',
-  //   Array.isArray(teachers) ? 'array' : typeof teachers
-  // );
-  // console.log('DBG sample:', Array.isArray(teachers) ? teachers[0] : teachers);
-
   return (
     <>
       <div className={css.teachers}>

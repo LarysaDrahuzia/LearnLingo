@@ -146,50 +146,6 @@ export const Logout = () => {
   );
 };
 
-export const RadioButton = () => {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 32 32"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        strokeLinejoin="miter"
-        strokeLinecap="butt"
-        strokeMiterlimit="4"
-        strokeWidth="2.67"
-        d="M16 4c6.627 0 12 5.373 12 12s-5.373 12-12 12c-6.627 0-12-5.373-12-12s5.373-12 12-12z"
-      ></path>
-    </svg>
-  );
-};
-
-export const RadioButtonOn = () => {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 32 32"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        fill="none"
-        stroke="#f4c550"
-        strokeLinejoin="miter"
-        strokeLinecap="butt"
-        strokeMiterlimit="4"
-        strokeWidth="2.67"
-        d="M16 4c6.627 0 12 5.373 12 12s-5.373 12-12 12c-6.627 0-12-5.373-12-12s5.373-12 12-12z"
-      ></path>
-      <path
-        fill="#f4c550"
-        d="M16 9.333c3.682 0 6.667 2.985 6.667 6.667s-2.985 6.667-6.667 6.667c-3.682 0-6.667-2.985-6.667-6.667s2.985-6.667 6.667-6.667z"
-      ></path>
-    </svg>
-  );
-};
-
 export const Ukraine = () => {
   return (
     <svg

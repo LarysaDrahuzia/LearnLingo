@@ -15,7 +15,7 @@ const initialState = {
     email: null,
     favorites: [],
   },
-  token: null, // зберігай тут idToken ТІЛЬКИ якщо він реально потрібен для твого бекенду
+
   error: null,
   isLoggedIn: false,
   isRefreshing: false,
@@ -44,7 +44,6 @@ const authSlice = createSlice({
         state.user.uid = payload.uid || null;
         state.user.email = payload.email || null;
         state.user.name = payload.name || null;
-        if (payload.idToken) state.token = payload.idToken; // якщо ти повертаєш токен з thunk
         state.isLoggedIn = true;
         state.isRefreshing = false;
         state.error = null;
@@ -58,7 +57,6 @@ const authSlice = createSlice({
         state.user.uid = payload.uid || null;
         state.user.email = payload.email || null;
         state.user.name = payload.name || null;
-        if (payload.idToken) state.token = payload.idToken;
         state.isLoggedIn = true;
         state.isRefreshing = false;
         state.error = null;
@@ -70,7 +68,6 @@ const authSlice = createSlice({
       .addCase(logOut.fulfilled, state => {
         // повертаємося до initialState
         state.user = { uid: null, name: null, email: null, favorites: [] };
-        state.token = null;
         state.isLoggedIn = false;
         state.isRefreshing = false;
         state.error = null;
@@ -80,11 +77,10 @@ const authSlice = createSlice({
       // REFRESH (onAuthStateChanged)
       .addCase(refreshUser.pending, handlePending)
       .addCase(refreshUser.fulfilled, (state, { payload }) => {
-        // очікуємо payload: null або { uid, email, name, favorites?, idToken? }
+        // очікуємо payload: null або { uid, email, name, favorites }
         state.isRefreshing = false;
         if (!payload) {
           state.user = { uid: null, name: null, email: null, favorites: [] };
-          state.token = null;
           state.isLoggedIn = false;
           state.error = null;
           return;
@@ -95,12 +91,8 @@ const authSlice = createSlice({
         if (Array.isArray(payload.favorites)) {
           state.user.favorites = payload.favorites;
         }
-        if (payload.idToken) state.token = payload.idToken;
         state.isLoggedIn = Boolean(payload.uid);
         state.error = null;
-
-        // ⚠️ Не роби side-effects у ред’юсерах (типу axios.defaults...)
-        // Якщо треба підставляти токен у axios — зроби інтерсептор або роби це всередині thunk.
       })
       .addCase(refreshUser.rejected, handleRejected)
 

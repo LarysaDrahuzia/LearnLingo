@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 
-// ВАЖЛИВО: не використовуй axios.defaults.baseURL тут
 const RTDB_ROOT =
   'https://learnlingo-e308d-default-rtdb.europe-west1.firebasedatabase.app';
 const TEACHERS_URL = `${RTDB_ROOT}/learnlingo/v1/teachers.json`;
@@ -49,9 +48,9 @@ export const fetchTeachers = createAsyncThunk(
   async (
     {
       page = 1,
-      languages = [], // ['English','German']
-      levels = '', // 'A1' | 'B1' | ...
-      pricePerHour = '', // число або ''
+      languages = [], 
+      levels = '', 
+      pricePerHour = '',
       limit = LIMIT,
     } = {},
     { rejectWithValue }

@@ -5,8 +5,8 @@ const TeachersList = ({ teachers = [] }) => {
   return (
     <div className={css.teachersWrap}>
       <ul className={css.list}>
-        {teachers.map((teacher, idx) => (
-          <li key={teacher._id || teacher.id || `t-${idx}`}>
+        {teachers.map(teacher => (
+          <li key={teacher._id || teacher.id}>
             <TeacherCard teacher={teacher} />
           </li>
         ))}

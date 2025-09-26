@@ -1,64 +1,24 @@
-/* .wrapForm {
-  padding: 0 128px 32px 128px;
-}
-
-.filtersForm {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0;
-}
-
-/* Різні ширини контейнерів */
-/* .field.lang {
-  width: 221px;
-}
-
-.field.level {
-  width: 221px;
-}
-
-.field.price {
-  width: 140px;
-}
-
-.labelLanguage,
-.labelPrice,
-.labelLevel {
-  font-size: 14px;
-  line-height: 18px;
-  font-weight: 500;
-  color: #8a8a89;
-  margin-bottom: 8px;
-} */
-
 .wrapForm {
-  max-width: 1184px; /* під твій макет */
+  max-width: 1184px;
   margin: 0 auto 32px;
 }
 
 .filtersForm {
   display: flex;
   align-items: flex-end; /* лейбли/селекти чітко по нижньому краю */
-  gap: 20px; /* трохи рівніший геп */
-  flex-wrap: nowrap; /* в один ряд на десктопі */
+  gap: 20px;
+  flex-wrap: nowrap;
 }
 
-/* колонки — не даємо їм стискатися */
 .field {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  flex: 0 0 auto; /* ← ключ: не стискати поля */
+  flex: 0 0 auto; /* не стискати поля */
 }
 
-/* різні ширини для кожного поля */
+/* різні ширини для кожного поля збільшила ширину селектів - додала Х
+для скидання фільтрів */
 .field.lang {
   width: 240px;
 } /* Languages */
@@ -69,7 +29,6 @@
   width: 160px;
 } /* Price */
 
-/* лейбли */
 .labelLanguage,
 .labelPrice,
 .labelLevel {
