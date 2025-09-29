@@ -11,7 +11,6 @@ import { loginUser } from '../../redux/auth/operations.js';
 
 import css from './LoginForm.module.css';
 
-// Схема валідації
 const schema = yup.object({
   email: yup.string().trim().email('Incorrect email').required('Enter email'),
   password: yup.string().required('Enter password'),
@@ -40,9 +39,9 @@ const LoginForm = ({ onClose }) => {
       toast.success('Logged in!');
       reset();
       if (onClose) {
-        onClose(); // закриє модалку (navigate(-1))
+        onClose();
       } else {
-        navigate('/'); // fallback, якщо форма не в модалці
+        navigate('/');
       }
     } catch (error) {
       const msg =

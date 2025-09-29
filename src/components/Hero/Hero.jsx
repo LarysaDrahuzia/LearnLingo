@@ -34,7 +34,7 @@ const Hero = () => {
         <div className={css.benefits}>
           <svg
             className={css.dash}
-            viewBox="0 0 100 116" // 116 — висота з макету
+            viewBox="0 0 100 116"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
@@ -46,11 +46,11 @@ const Hero = () => {
               ry="30"
               fill="none"
               stroke="#f4c550"
-              strokeWidth="1.5" // товщина як у макеті
-              pathLength="100" // нормалізуємо периметр до 100
-              strokeDasharray="4 4" // довжина штриха / прогалини — піджени під макет
+              strokeWidth="1.5"
+              pathLength="100"
+              strokeDasharray="4 4"
               vectorEffect="non-scaling-stroke"
-              shapeRendering="crispEdges" // менше згладжування на прямих
+              shapeRendering="crispEdges"
               strokeDashoffset="2"
             />
           </svg>

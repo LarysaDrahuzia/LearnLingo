@@ -17,25 +17,12 @@
 .modal {
   background-color: #fff;
   border-radius: 30px;
-  /* box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); */
+
   width: 566px;
   padding: 64px;
   position: relative;
   box-sizing: border-box;
 }
-
-/* .unauthorised {
-  height: 277px;
-} */
-
-/* .logout,
-.success {
-  height: 236px;
-} */
-
-/* .logout {
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-} */
 
 .closeSvg {
   display: flex;
@@ -47,7 +34,7 @@
   position: absolute;
   top: 20px;
   right: 20px;
-  /* font-size: 32px; */
+
   background: none;
   border: none;
   cursor: pointer;
@@ -55,15 +42,6 @@
   display: flex;
   justify-content: center;
 }
-
-/* .title {
-  font-size: 32px;
-  font-weight: 600;
-  margin-bottom: 8px;
-  color: #000;
-  margin-top: 56px;
-  
-} */
 
 .message {
   font-size: 16px;
@@ -121,26 +99,8 @@ button.unauthConfirmBtn {
   height: 36px;
 }
 
-/* .successBtn,
-.unauthCancelBtn {
-  background-color: #9b6c43;
-  color: #fff;
-} */
-
-/* .successBtn:hover,
-.successBtn:active,
-.unauthCancelBtn:hover,
-.unauthCancelBtn:active {
-  background-color: #6d554b;
-} */
-
 .successBtn:focus,
 .logoutBtn:focus,
 .unauthCancelBtn:focus {
   border: 2px solid #fff;
 }
-
-/* .successBtn {
-  width: 356px;
-  height: 44px;
-} */

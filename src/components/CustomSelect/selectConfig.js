@@ -14,18 +14,17 @@ export const customStyles = {
 
   valueContainer: base => ({
     ...base,
-    position: 'relative', // ← лишаємо обов'язково
+    position: 'relative',
     padding: 0,
     height: '100%',
     display: 'flex',
     alignItems: 'center',
   }),
 
-  // робимо SingleValue "звичайним", щоб не зламалось позиціонування
   singleValue: base => ({
     ...base,
-    position: 'static', // ← ключовий рядок
-    transform: 'none', // ← і цей
+    position: 'static',
+    transform: 'none',
     top: 'auto',
     marginLeft: 0,
     marginRight: 0,
@@ -63,7 +62,7 @@ export const customStyles = {
     borderRadius: 12,
     boxShadow: '0 4px 36px rgba(0,0,0,0.02)',
     backgroundColor: '#fff',
-    // border: '1px solid #f7f7f7',
+
     zIndex: 10,
   }),
 
@@ -92,7 +91,7 @@ export const customStyles = {
   // чіп (контейнер вибраної мови)
   multiValue: base => ({
     ...base,
-    backgroundColor: '#fff', // як у option
+    backgroundColor: '#fff',
     border: 'none',
 
     padding: '0',
@@ -103,7 +102,7 @@ export const customStyles = {
   multiValueLabel: base => ({
     ...base,
     color: '#121417',
-    fontSize: 18, // або 16 — як у option
+    fontSize: 18,
     fontWeight: 500,
     padding: 0,
     lineHeight: '20px',
@@ -114,7 +113,6 @@ export const customStyles = {
     display: 'none',
   }),
 
-  // (за бажанням) іконка очищення праворуч від інпуту
   clearIndicator: base => ({
     ...base,
     padding: 8,

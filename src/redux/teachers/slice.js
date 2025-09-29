@@ -1,5 +1,9 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { fetchTeachers, fetchTeacherById } from './operations.js';
+import {
+  fetchTeachers,
+  fetchTeacherById,
+  fetchFavoriteTeachers,
+} from './operations.js';
 
 const handlePending = state => {
   state.isLoading = true;
@@ -11,23 +15,6 @@ const handleRejected = (state, { payload }) => {
   state.error = payload;
 };
 
-const loadFavorites = () => {
-  if (typeof window === 'undefined') return [];
-  try {
-    return JSON.parse(localStorage.getItem('favorites_teachers') || '[]');
-  } catch {
-    return [];
-  }
-};
-
-const saveFavorites = favorites => {
-  try {
-    localStorage.setItem('favorites_teachers', JSON.stringify(favorites));
-  } catch {
-    return false;
-  }
-};
-
 const sliceTeachers = createSlice({
   name: 'teachers',
   initialState: {
@@ -36,35 +23,16 @@ const sliceTeachers = createSlice({
     error: null,
     page: 1,
     totalPages: 1,
-    favorites: loadFavorites(),
     hasMore: true,
     selectedTeacher: null,
   },
   reducers: {
-    addToFavorites(state, { payload: teacher }) {
-      const inFavorites = state.favorites.some(
-        favorite => favorite._id === teacher._id
-      );
-      if (!inFavorites) {
-        state.favorites.push(teacher);
-        saveFavorites(state.favorites);
-      }
-    },
-    removeFromFavorites(state, { payload: teacherId }) {
-      state.favorites = state.favorites.filter(
-        favorite => favorite._id !== teacherId
-      );
-    },
     resetTeachers(state) {
       state.items = [];
       state.page = 1;
       state.totalPages = 1;
       state.hasMore = true;
       state.error = null;
-    },
-    setFavorites(state, { payload }) {
-      state.favorites = Array.isArray(payload) ? payload : [];
-      saveFavorites(state.favorites);
     },
   },
   extraReducers: builder => {
@@ -82,9 +50,11 @@ const sliceTeachers = createSlice({
         const page = Number(payloadPage ?? 1);
 
         if (page > 1) {
-          const existingIds = new Set(state.items.map(teacher => teacher._id));
+          const existingIds = new Set(
+            state.items.map(teacher => String(teacher._id))
+          );
           const newTeachers = items.filter(
-            teacher => !existingIds.has(teacher._id)
+            teacher => !existingIds.has(String(teacher._id))
           );
           state.items = [...state.items, ...newTeachers];
         } else {
@@ -99,15 +69,35 @@ const sliceTeachers = createSlice({
       .addCase(fetchTeachers.rejected, handleRejected)
       .addCase(fetchTeacherById.fulfilled, (state, action) => {
         state.selectedTeacher = action.payload;
-      });
+        state.isLoading = false;
+        state.error = null;
+
+        const id = String(action.payload?._id);
+        if (id) {
+          const idx = state.items.findIndex(t => String(t._id) === id);
+          if (idx === -1) state.items.push(action.payload);
+          else state.items[idx] = action.payload;
+        }
+      })
+      .addCase(fetchFavoriteTeachers.pending, handlePending)
+      .addCase(fetchFavoriteTeachers.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.error = null;
+
+        const favs = Array.isArray(action.payload) ? action.payload : [];
+        if (!favs.length) return;
+
+        const existing = new Map(state.items.map(t => [String(t._id), t]));
+        for (const t of favs) {
+          const id = String(t._id);
+          existing.set(id, t);
+        }
+        state.items = Array.from(existing.values());
+      })
+      .addCase(fetchFavoriteTeachers.rejected, handleRejected);
   },
 });
 
-export const {
-  addToFavorites,
-  removeFromFavorites,
-  resetTeachers,
-  setFavorites,
-} = sliceTeachers.actions;
+export const { resetTeachers } = sliceTeachers.actions;
 
 export default sliceTeachers.reducer;

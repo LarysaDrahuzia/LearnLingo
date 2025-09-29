@@ -11,7 +11,6 @@ import { registerUser } from '../../redux/auth/operations.js';
 
 import css from './RegistrationForm.module.css';
 
-// Схема валідації
 const schema = yup.object({
   name: yup
     .string()

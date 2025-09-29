@@ -13,13 +13,13 @@ import {
   PURGE,
   REGISTER,
 } from 'redux-persist';
-// за замовчуванням використовує localStorage
+
 import storage from 'redux-persist/lib/storage';
 
 const rootPersistConfig = {
   key: 'root',
   storage,
-  whitelist: ['favorites'], // тільки favorites буде збережено
+  whitelist: ['favorites'],
 };
 
 const rootReducer = combineReducers({

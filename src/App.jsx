@@ -1,7 +1,11 @@
-import { lazy, Suspense } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { Route, Routes, useLocation, Navigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import Loader from './components/Loader/Loader.jsx';
 import Layout from './components/Layout/Layout.jsx';
+import { selectIsRefreshing } from './redux/auth/selectors.js';
 import { Toaster } from 'react-hot-toast';
+import { refreshUser } from './redux/auth/operations.js';
 
 const Home = lazy(() => import('./pages/Home/Home.jsx'));
 const Teachers = lazy(() => import('./pages/Teachers/Teachers.jsx'));
@@ -17,24 +21,39 @@ const NotFoundPage = lazy(() =>
 );
 
 function App() {
+  const dispatch = useDispatch();
+  const isRefreshing = useSelector(selectIsRefreshing);
   const location = useLocation();
-
-  // 1) БЕЗ деструктуризації — щоб не впасти, коли state = undefined
-  //    Ім'я ключа "background" має збігатися з тим, що ти передаєш у <NavLink state={{ background: location }}>
   const background = location.state?.background;
+
+  const didInit = useRef(false);
+
+  useEffect(() => {
+    if (didInit.current) return;
+    didInit.current = true;
+    dispatch(refreshUser());
+  }, [dispatch]);
+
+  if (isRefreshing) {
+    return (
+      <>
+        <Toaster position="top-right" />
+        <Loader />
+      </>
+    );
+  }
 
   return (
     <>
       <Toaster
         position="top-right"
         toastOptions={{
-          // застосовується до всіх типів тостів
           style: {
             backgroundColor: '#333333',
             color: '#ffffff',
             fontWeight: '500',
           },
-          // для різних варіантів (success, error) можна перевизначати:
+
           success: {
             style: {
               backgroundColor: '#2d6a4f',
@@ -47,23 +66,22 @@ function App() {
           },
         }}
       />
-      <Suspense fallback={null}>
-        {/* 1) Основний шар: рендеримо або реальну location, або background */}
+      <Suspense fallback={<Loader />}>
         <Routes location={background || location}>
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="teachers" element={<Teachers />} />
             <Route path="favorites" element={<FavoritesTeachers />} />
-
-            <Route path="auth">
-              <Route path="register" element={<RegistrationModal />} />
-              <Route path="login" element={<LoginModal />} />
-            </Route>
+            {!background && (
+              <Route path="auth">
+                <Route path="register" element={<RegistrationModal />} />
+                <Route path="login" element={<LoginModal />} />
+              </Route>
+            )}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
 
-        {/* 2) Шар модалок: показуємо лише якщо є background */}
         {background && (
           <Routes>
             <Route path="/auth/register" element={<RegistrationModal />} />

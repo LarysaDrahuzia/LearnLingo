@@ -27,7 +27,7 @@ const normalize = (t = {}, fallbackId) => {
     avatar_url,
     lesson_info,
 
-    // camelCase (на майбутнє)
+    // camelCase 
     pricePerHour: Number(price_per_hour),
     lessonsDone: Number(lessons_done),
     avatarUrl: avatar_url,
@@ -48,8 +48,8 @@ export const fetchTeachers = createAsyncThunk(
   async (
     {
       page = 1,
-      languages = [], 
-      levels = '', 
+      languages = [],
+      levels = '',
       pricePerHour = '',
       limit = LIMIT,
     } = {},
@@ -113,6 +113,30 @@ export const fetchTeacherById = createAsyncThunk(
       return normalize(found);
     } catch (e) {
       return thunkAPI.rejectWithValue(e.message || 'Failed to fetch teacher');
+    }
+  }
+);
+
+export const fetchFavoriteTeachers = createAsyncThunk(
+  'teachers/fetchFavoriteTeachers',
+  async (_, { getState, rejectWithValue }) => {
+    try {
+      const fav = getState().auth?.user?.favorites || [];
+      const want = new Set(fav.map(String));
+      if (want.size === 0) return [];
+
+      const { data } = await axios.get(TEACHERS_URL);
+      const arr = Array.isArray(data)
+        ? data.filter(Boolean)
+        : Object.values(data || {});
+
+      const normalized = arr.map((t, i) =>
+        normalize(t, `${t?.id ?? t?._id ?? t?.name ?? 'teacher'}-${i}`)
+      );
+
+      return normalized.filter(t => want.has(String(t._id)));
+    } catch (e) {
+      return rejectWithValue(e?.message || 'Failed to load favorite teachers');
     }
   }
 );

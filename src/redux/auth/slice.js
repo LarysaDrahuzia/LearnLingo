@@ -40,10 +40,12 @@ const authSlice = createSlice({
       // REGISTER
       .addCase(registerUser.pending, handlePending)
       .addCase(registerUser.fulfilled, (state, { payload }) => {
-        // очікуємо payload: { uid, email, name, idToken? }
         state.user.uid = payload.uid || null;
         state.user.email = payload.email || null;
         state.user.name = payload.name || null;
+        state.user.favorites = Array.isArray(payload.favorites)
+          ? payload.favorites
+          : [];
         state.isLoggedIn = true;
         state.isRefreshing = false;
         state.error = null;
@@ -53,10 +55,12 @@ const authSlice = createSlice({
       // LOGIN
       .addCase(loginUser.pending, handlePending)
       .addCase(loginUser.fulfilled, (state, { payload }) => {
-        // очікуємо payload: { uid, email, name, idToken? }
         state.user.uid = payload.uid || null;
         state.user.email = payload.email || null;
         state.user.name = payload.name || null;
+        state.user.favorites = Array.isArray(payload.favorites)
+          ? payload.favorites
+          : [];
         state.isLoggedIn = true;
         state.isRefreshing = false;
         state.error = null;
@@ -66,7 +70,6 @@ const authSlice = createSlice({
       // LOGOUT
       .addCase(logOut.pending, handlePending)
       .addCase(logOut.fulfilled, state => {
-        // повертаємося до initialState
         state.user = { uid: null, name: null, email: null, favorites: [] };
         state.isLoggedIn = false;
         state.isRefreshing = false;
@@ -77,7 +80,6 @@ const authSlice = createSlice({
       // REFRESH (onAuthStateChanged)
       .addCase(refreshUser.pending, handlePending)
       .addCase(refreshUser.fulfilled, (state, { payload }) => {
-        // очікуємо payload: null або { uid, email, name, favorites }
         state.isRefreshing = false;
         if (!payload) {
           state.user = { uid: null, name: null, email: null, favorites: [] };
@@ -97,22 +99,21 @@ const authSlice = createSlice({
       .addCase(refreshUser.rejected, handleRejected)
 
       // FAVORITES (локальне оновлення списку)
-      .addCase(addToFavorite.pending, handlePending)
-      .addCase(addToFavorite.fulfilled, (state, { payload: id }) => {
-        state.isRefreshing = false;
+      .addCase(addToFavorite.pending, state => {
         state.error = null;
-        if (!state.user.favorites) state.user.favorites = [];
-        if (!state.user.favorites.includes(id)) state.user.favorites.push(id);
+      })
+      .addCase(addToFavorite.fulfilled, (state, { payload }) => {
+        state.error = null;
+        state.user.favorites = Array.isArray(payload) ? payload : [];
       })
       .addCase(addToFavorite.rejected, handleRejected)
 
-      .addCase(removeFromFavorites.pending, handlePending)
-      .addCase(removeFromFavorites.fulfilled, (state, { payload: id }) => {
-        state.isRefreshing = false;
+      .addCase(removeFromFavorites.pending, state => {
         state.error = null;
-        state.user.favorites = (state.user.favorites || []).filter(
-          x => x !== id
-        );
+      })
+      .addCase(removeFromFavorites.fulfilled, (state, { payload }) => {
+        state.error = null;
+        state.user.favorites = Array.isArray(payload) ? payload : [];
       })
       .addCase(removeFromFavorites.rejected, handleRejected),
 });

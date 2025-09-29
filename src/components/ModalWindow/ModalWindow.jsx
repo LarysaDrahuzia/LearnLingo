@@ -40,9 +40,9 @@ export default function ModalWindow({
   onConfirm,
   onCancel,
   onClose,
-  title, // опціонально перекриває config.title
-  message, // опціонально перекриває config.message
-  children, // форма чи довільний контент
+  title,
+  message,
+  children,
 }) {
   const cfg = MODAL_CONFIG[type] ?? {};
   const hasButtons = Boolean(cfg.confirmLabel || cfg.cancelLabel);

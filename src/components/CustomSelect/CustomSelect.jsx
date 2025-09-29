@@ -12,7 +12,7 @@ const CustomSelect = ({
   classNamePrefix = 'custom-select',
   getOptionValue = o => String(o.value),
   getOptionLabel = o => String(o.label),
-  // зручно: при multi не закривати меню
+
   closeMenuOnSelect = !isMulti,
   ...rest
 }) => (

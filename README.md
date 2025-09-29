@@ -22,7 +22,7 @@ from layout and API integration to authentication and storing user data.
 - Catalog of teachers with cards and detailed information
 - Filtering by languages, knowledge levels (A1–C2), and hourly price
 - Pagination (`Load More` button)
-- ❤️ Favorites
+- Favorites
   - stored in localStorage (unauthenticated users)
   - stored in Firestore (authenticated users)
 - Authentication (registration, login, logout) via Firebase Authentication
@@ -70,7 +70,7 @@ from layout and API integration to authentication and storing user data.
    - Filters (language, level, price)
    - `Load More` button
    - "No results found" message
-3. **Favorites Page**
+3. **Favorites Teachers Page**
    - Available only to authenticated users
    - List of saved teachers
    - Ability to remove teachers from favorites
@@ -90,13 +90,13 @@ from layout and API integration to authentication and storing user data.
 
 ## Screenshots
 
-### Home Page
+### Home page
 
 ![Home Page](./docs/Home.png)
 
-### Teachers Catalog
+### Teachers page
 
-![Teachers List](./docs/Teachers.png)
+![Teachers](./docs/Teachers.png)
 
 ---
 

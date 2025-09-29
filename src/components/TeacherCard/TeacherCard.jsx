@@ -1,15 +1,18 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { useState } from 'react';
 import { Heart, Star, Book } from '../Icons/Icons.jsx';
-import { selectFavorites } from '../../redux/teachers/selectors.js';
-import { selectIsLoggedIn } from '../../redux/auth/selectors.js';
+import {
+  selectFavorites,
+  selectIsLoggedIn,
+  selectUser,
+} from '../../redux/auth/selectors.js';
 import DetailsTeacher from '../DetailsTeacher/DetailsTeacher.jsx';
 import toast from 'react-hot-toast';
 import css from './TeacherCard.module.css';
 import {
-  addToFavorites,
+  addToFavorite,
   removeFromFavorites,
-} from '../../redux/teachers/slice.js';
+} from '../../redux/auth/operations.js';
 import Button from '../Button/Button.jsx';
 import ModalWindow from '../ModalWindow/ModalWindow.jsx';
 import BookingForm from '../BookingForm/BookingForm.jsx';
@@ -19,6 +22,8 @@ const TeacherCard = props => {
   const [isOpen, setIsOpen] = useState(false);
   const dispatch = useDispatch();
 
+  const user = useSelector(selectUser) || {};
+  const userId = user.uid ?? user.id ?? user._id;
   const favorites = useSelector(selectFavorites);
   const isLoggedIn = useSelector(selectIsLoggedIn);
 
@@ -41,13 +46,10 @@ const TeacherCard = props => {
     experience = '',
   } = teacher;
 
-  const isFavorite = favorites?.some(t => t._id === _id);
+  const isFavorite = favorites?.map(String).includes(String(_id));
 
-  const handleToggleFavorite = e => {
-    e?.stopPropagation?.();
-    if (!teacher?._id) return;
-
-    if (!isLoggedIn) {
+  const handleToggleFavorite = () => {
+    if (!userId || !isLoggedIn) {
       toast.error('This feature is only available to authorized users.');
       return;
     }
@@ -56,20 +58,16 @@ const TeacherCard = props => {
       dispatch(removeFromFavorites(_id));
       toast.success('Removed from favorites!');
     } else {
-      dispatch(addToFavorites(teacher));
+      dispatch(addToFavorite(_id));
       toast.success('Added to favorites!');
     }
   };
-
-  // ===== форма бронювання/зв’язку
 
   const openForm = () => {
     if (props.onOpenForm) props.onOpenForm(teacher);
     else setIsFormOpen(true);
   };
   const closeForm = () => setIsFormOpen(false);
-
-  // ===== розкриття деталей (як ми робили раніше)
 
   const detailsId = `teacher-details-${_id}`;
   const toggleOpen = () => setIsOpen(v => !v);

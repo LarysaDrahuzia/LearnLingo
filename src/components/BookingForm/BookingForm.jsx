@@ -10,9 +10,8 @@ import Button from '../Button/Button.jsx';
 import toast from 'react-hot-toast';
 import css from './BookingForm.module.css';
 
-// Схема валідації
 const schema = yup.object({
-  name: yup
+  fullName: yup
     .string()
     .trim()
     .min(3, 'Name must contain at least 3 symbols')
@@ -36,7 +35,7 @@ const BookingForm = ({
   surname: teacherSurname,
   teacherId,
   onClose,
-  onSubmit: onSubmitProp, // опційно: якщо батько передасть власний сабміт
+  onSubmit: onSubmitProp,
 }) => {
   const user = useSelector(selectUser);
   const {
@@ -66,14 +65,23 @@ const BookingForm = ({
 
   const onSubmit = async values => {
     try {
-      const user = auth.currentUser; // може бути null, якщо гість
+      const currentUser = auth.currentUser;
+
+      if (!teacherId) {
+        toast.error('No teacherId for booking path');
+        return;
+      }
+      if (!currentUser) {
+        toast.error('You must be logged in to book');
+        return;
+      }
 
       const payload = {
         student: {
           fullName: values.fullName,
           email: values.email,
           phone: values.phone,
-          userId: user?.uid || null,
+          userId: currentUser?.uid || null,
         },
         teacher: {
           id: teacherId ?? null,
@@ -81,15 +89,13 @@ const BookingForm = ({
           avatar_url: avatar_url || null,
         },
         motivation: values.motivation,
-        status: 'new', // початковий статус заявки
-        createdAt: serverTimestamp(), // серверний час
+        status: 'new',
+        createdAt: serverTimestamp(),
       };
 
-      // якщо батько дав власний сабміт — використовуємо його
       if (onSubmitProp) {
         await onSubmitProp(payload);
       } else {
-        // інакше — пишемо напряму у Firestore /bookings
         await addDoc(collection(db, `teachers/${teacherId}/bookings`), payload);
       }
 
@@ -190,20 +196,20 @@ const BookingForm = ({
       </ul>
 
       <div className={css.formList}>
-        {/* Name */}
+        {/* Full Name */}
         <input
-          className={`${css.input} ${errors.name ? css.inputError : ''}`}
+          className={`${css.input} ${errors.fullName ? css.inputError : ''}`}
           type="text"
           placeholder="Full Name"
           autoComplete="name"
           {...rhfRegister('fullName')}
           readOnly={!!user?.name}
-          // aria-invalid={!!errors.name}
-          // aria-describedby={errors.name ? 'name-error' : undefined}
+          aria-invalid={!!errors.fullName}
+          aria-describedby={errors.fullName ? 'name-error' : undefined}
         />
         {errors.name && (
-          <span id="name-error" className={css.error}>
-            {errors.name.message}
+          <span id="fullName-error" className={css.error}>
+            {errors.fullName.message}
           </span>
         )}
 
@@ -215,8 +221,8 @@ const BookingForm = ({
           autoComplete="email"
           {...rhfRegister('email')}
           readOnly={!!user?.email}
-          // aria-invalid={!!errors.email}
-          // aria-describedby={errors.email ? 'email-error' : undefined}
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? 'email-error' : undefined}
         />
         {errors.email && (
           <span id="email-error" className={css.error}>
@@ -227,9 +233,10 @@ const BookingForm = ({
         {/* Phone number */}
         <input
           className={`${css.input} ${errors.password ? css.inputError : ''}`}
-          type="phone"
-          placeholder="Phone number"
-          autoComplete="phone"
+          type="tel"
+          placeholder="+380971234567, 380971234567"
+          autoComplete="tel"
+          {...rhfRegister('phone')}
           aria-invalid={!!errors.phone}
           aria-describedby={errors.phone ? 'phone-error' : undefined}
         />

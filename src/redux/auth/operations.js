@@ -131,11 +131,14 @@ export const addToFavorite = createAsyncThunk(
       // Створить документ, якщо його ще не існує
       await setDoc(
         doc(db, 'users', uid),
-        { favorites: arrayUnion(teacherId) },
+        { favorites: arrayUnion(String(teacherId)) },
         { merge: true }
       );
-
-      return teacherId;
+      const snap = await getDoc(doc(db, 'users', uid));
+      const favorites = snap.exists()
+        ? (snap.data().favorites || []).map(String)
+        : [];
+      return favorites; // <-- повертаємо увесь масив
     } catch (e) {
       return rejectWithValue(pretty(e));
     }
@@ -153,11 +156,15 @@ export const removeFromFavorites = createAsyncThunk(
       // Якщо документ гарантовано існує — можна використати updateDoc
       await setDoc(
         doc(db, 'users', uid),
-        { favorites: arrayRemove(teacherId) },
+        { favorites: arrayRemove(String(teacherId)) },
         { merge: true }
       );
 
-      return teacherId;
+      const snap = await getDoc(doc(db, 'users', uid));
+      const favorites = snap.exists()
+        ? (snap.data().favorites || []).map(String)
+        : [];
+      return favorites;
     } catch (e) {
       return rejectWithValue(pretty(e));
     }

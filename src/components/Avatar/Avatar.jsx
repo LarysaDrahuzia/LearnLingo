@@ -12,7 +12,7 @@ const stringToColor = (str = '') => {
   let hash = 0;
   for (let i = 0; i < str.length; i++)
     hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  // генеруємо м’який колір
+
   const h = Math.abs(hash) % 360;
   return `hsl(${h} 70% 75%)`;
 };
@@ -28,7 +28,7 @@ export default function Avatar({ name, src, size = 40, className = '' }) {
         className={`${css.avatar} ${className}`}
         onError={e => {
           e.currentTarget.src = '';
-        }} // якщо URL битий — повертаємось до ініціалів
+        }}
       />
     );
   }

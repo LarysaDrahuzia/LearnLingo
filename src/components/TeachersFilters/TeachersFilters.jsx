@@ -46,7 +46,7 @@ const TeachersFilters = ({
   const priceOpts = priceOptions.map(v => ({ label: `${v}`, value: v }));
 
   // 🔹 об’єкти value для react-select
-  const langValue = langOpts.filter(o => languages.includes(o.value)); // multi
+  const langValue = langOpts.filter(o => languages.includes(o.value));
   const levelValue = level
     ? levelOpts.find(
         o =>
@@ -63,9 +63,9 @@ const TeachersFilters = ({
     e.preventDefault();
     onFilter?.({
       page: 1,
-      languages, // масив
-      levels: level || undefined, // рядок
-      pricePerHour: pricePerHour ? Number(pricePerHour) : undefined, // число
+      languages,
+      levels: level || undefined,
+      pricePerHour: pricePerHour ? Number(pricePerHour) : undefined,
     });
   };
 
@@ -97,7 +97,7 @@ const TeachersFilters = ({
           <label className={css.labelLevel}>Level of knowledge</label>
           <Select
             options={levelOpts}
-            value={levelValue} // <-- ОБ’ЄКТ опції, не рядок!
+            value={levelValue}
             onChange={opt => dispatch(setFilters({ levels: opt?.value || '' }))}
             placeholder="Choose a level"
             isSearchable

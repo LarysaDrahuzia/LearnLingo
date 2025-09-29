@@ -7,11 +7,7 @@ const Button = ({
   variant = 'primary',
   ...props
 }) => {
-  const classes = clsx(
-    css.button,
-    variant === 'icon' && css.icon, // модифікатор
-    className
-  );
+  const classes = clsx(css.button, variant === 'icon' && css.icon, className);
   return (
     <button className={classes} {...props}>
       {children}

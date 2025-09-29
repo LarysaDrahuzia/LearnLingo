@@ -31,27 +31,24 @@ const Teachers = () => {
   const teachers = useSelector(selectTeachers);
   const hasMore = useSelector(selectHasMore);
 
-  // поточні фільтри зі стейту, щоб "Load More" враховував їх
   const languages = useSelector(selectFilterLanguages);
   const levels = useSelector(selectFilterLevels);
   const pricePerHour = useSelector(selectFilterPricePerHour);
 
   useEffect(() => {
-    dispatch(resetTeachers()); // обов'язково скинути items/page/hasMore
+    dispatch(resetTeachers());
     dispatch(fetchTeachers({ page: 1, languages, levels, pricePerHour }));
   }, [dispatch, languages, levels, pricePerHour]);
 
-  // застосування фільтрів: скидаємо список і вантажимо з page=1
   const handleFilter = filters => {
     dispatch(resetTeachers());
     dispatch(fetchTeachers({ page: 1, ...filters }));
   };
 
-  // скидання фільтрів у всьому додатку
   const handleReset = () => {
     dispatch(resetFilters());
     dispatch(resetTeachers());
-    dispatch(fetchTeachers({ page: 1 })); // без фільтрів
+    dispatch(fetchTeachers({ page: 1 }));
   };
 
   const handleLoadMore = () => {

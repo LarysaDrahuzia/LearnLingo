@@ -53,7 +53,7 @@
   border-radius: 50%;
   background: #38cd3e;
   outline: 2px solid #fff; /* біле кільце поверх усього */
-  z-index: 2; /* вище за фото */
+  z-index: 2;
 }
 
 .right {
@@ -173,7 +173,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  /* margin-top: 32px; */
 }
 
 .levelBadge {

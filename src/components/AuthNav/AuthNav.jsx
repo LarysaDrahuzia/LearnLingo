@@ -22,7 +22,7 @@ const AuthNav = () => {
           <li>
             <NavLink
               to="/auth/register"
-              state={{ background: location }} // <-- важливо
+              state={{ background: location }}
               className={css.registerButton}
             >
               Registration
